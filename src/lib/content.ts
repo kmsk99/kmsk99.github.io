@@ -48,6 +48,13 @@ export const CATEGORIES: Record<string, Category> = {
 		tone: 'secure',
 		blurb: '인증, 암호화, 동시성, 장애 대응',
 	},
+	'AI-Explainers': {
+		key: 'AI-Explainers',
+		label: 'AI 해설',
+		kind: 'post',
+		tone: 'ai',
+		blurb: 'AI 업계 소식을 공식 자료와 대조해 읽는 글',
+	},
 	'Project-Showcase': {
 		key: 'Project-Showcase',
 		label: '오픈소스',

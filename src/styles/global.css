@@ -22,6 +22,7 @@
 	--c-secure: #c03565;
 	--c-oss: #2f7d4f;
 	--c-retro: #8a6a35;
+	--c-ai: #1f6fa8;
 
 	--font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo',
 		'Noto Sans KR', sans-serif;
@@ -64,6 +65,7 @@
 	--c-secure: #ff7fa6;
 	--c-oss: #6fd39a;
 	--c-retro: #d8b47a;
+	--c-ai: #6cc4ff;
 	--shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.55);
 }
 
@@ -89,6 +91,7 @@
 		--c-secure: #ff7fa6;
 		--c-oss: #6fd39a;
 		--c-retro: #d8b47a;
+		--c-ai: #6cc4ff;
 		--shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.55);
 	}
 }
@@ -100,6 +103,7 @@
 [data-tone='secure'] { --tone: var(--c-secure); }
 [data-tone='oss'] { --tone: var(--c-oss); }
 [data-tone='retro'] { --tone: var(--c-retro); }
+[data-tone='ai'] { --tone: var(--c-ai); }
 
 /* ----------------------------------------------------------------
    Base
