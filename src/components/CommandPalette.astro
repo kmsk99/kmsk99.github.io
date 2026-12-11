@@ -1,5 +1,6 @@
 ---
 import { getAllItems, KIND_LABEL } from '../lib/content';
+import { longVideos } from '../lib/youtube';
 
 const items = await getAllItems();
 const index = items.map((i) => ({
@@ -12,10 +13,23 @@ const index = items.map((i) => ({
 	k: KIND_LABEL[i.kind],
 	d: i.created,
 }));
+// 영상도 같은 검색창에서 찾는다. 글과 섞어 최신순으로 둔다.
+const videoIndex = (await longVideos()).map((v) => ({
+	t: v.title,
+	s: v.summary,
+	g: [] as string[],
+	u: v.url,
+	c: '영상',
+	o: 'video',
+	k: '영상',
+	d: v.published.slice(0, 10),
+}));
+const searchIndex = [...index, ...videoIndex].sort((a, b) => b.d.localeCompare(a.d));
 const pages = [
 	{ t: '홈', u: '/' },
 	{ t: '소개와 경력', u: '/about/' },
 	{ t: '기술 글 전체', u: '/posts/' },
+	{ t: '영상', u: '/videos/' },
 	{ t: '프로젝트', u: '/projects/' },
 	{ t: '창업 회고', u: '/retrospectives/' },
 	{ t: '이력서 PDF', u: '/documents/mason-kim-resume.pdf' },
@@ -49,7 +63,7 @@ const pages = [
 	</div>
 </div>
 
-<script type="application/json" data-palette-index set:html={JSON.stringify({ items: index, pages }).replace(/</g, '\\u003c')} />
+<script type="application/json" data-palette-index set:html={JSON.stringify({ items: searchIndex, pages }).replace(/</g, '\\u003c')} />
 
 <script>
 	import { getChoseong } from 'es-hangul';
@@ -109,7 +123,10 @@ const pages = [
 			const recent = items.slice(0, 6).map((d) => ({ u: d.u, html: docHtml(d, '') }));
 			html += recent.map((r, i) => opt(r, results.length + i)).join('');
 			results.push(...recent);
-			count.textContent = `글 ${items.length}편`;
+			{
+				const v = items.filter((d) => d.k === '영상').length;
+				count.textContent = `글 ${items.length - v}편 · 영상 ${v}편`;
+			}
 		} else {
 			const scored = prepared
 				.map((p) => {

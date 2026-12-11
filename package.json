@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "migrate:blog": "node scripts/migrate-tech-blog.mjs"
+    "migrate:blog": "node scripts/migrate-tech-blog.mjs",
+    "sync:youtube": "node scripts/sync-youtube.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.15",

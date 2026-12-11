@@ -1,0 +1,34 @@
+---
+import type { Video } from '../lib/youtube';
+import { formatDate } from '../lib/content';
+
+interface Props {
+	videos: Video[];
+	headingLevel?: 'h2' | 'h3';
+}
+const { videos, headingLevel = 'h3' } = Astro.props as Props;
+const H = headingLevel;
+---
+
+<ul class="vgrid">
+	{videos.map((v) => (
+		<li class="vcard">
+			<div class="vcard__thumb">
+				<img
+					src={v.thumb}
+					srcset={v.thumbHi ? `${v.thumb} 480w, ${v.thumbHi} 1280w` : undefined}
+					sizes="(max-width: 720px) 100vw, 380px"
+					alt=""
+					loading="lazy"
+					decoding="async"
+				/>
+				{v.chapters.length > 0 && <span class="vcard__badge">챕터 {v.chapters.length}</span>}
+			</div>
+			<time datetime={v.published}>{formatDate(v.date)}</time>
+			<H class="vcard__title">
+				<a href={v.url}>{v.title}</a>
+			</H>
+			{v.summary && <p>{v.summary}</p>}
+		</li>
+	))}
+</ul>

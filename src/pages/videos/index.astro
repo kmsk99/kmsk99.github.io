@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoGrid from '../../components/VideoGrid.astro';
+import ShortsRow from '../../components/ShortsRow.astro';
+import { CHANNEL_URL, longVideos, shortVideos } from '../../lib/youtube';
+
+const videos = await longVideos();
+const shorts = await shortVideos();
+const lede = 'Mason Kim 유튜브 채널에 올린 영상입니다. AI 업계 소식을 공식 자료와 대조해 읽고, 직접 만들며 겪은 일을 이야기합니다.';
+---
+
+<BaseLayout title="영상 | 김민석" description={lede} breadcrumbs={[{ label: '홈', url: '/' }, { label: '영상', url: '/videos/' }]}>
+	<div class="wrap">
+		<header class="page-head">
+			<h1>영상</h1>
+			<p>{lede}</p>
+			<div class="page-head__actions">
+				<a class="btn btn--primary" href={`${CHANNEL_URL}?sub_confirmation=1`} target="_blank" rel="noreferrer">채널 구독</a>
+				<a class="btn" href={CHANNEL_URL} target="_blank" rel="noreferrer">유튜브에서 보기</a>
+			</div>
+		</header>
+
+		<section class="section section--tight" aria-labelledby="videos-title">
+			<div class="section-head">
+				<div>
+					<h2 id="videos-title">영상 <small class="count">{videos.length}</small></h2>
+				</div>
+			</div>
+			<VideoGrid videos={videos} />
+		</section>
+
+		{shorts.length > 0 && (
+			<section class="section section--tight" aria-labelledby="shorts-title">
+				<div class="section-head">
+					<div>
+						<h2 id="shorts-title">쇼츠 <small class="count">{shorts.length}</small></h2>
+						<p>1분 안쪽으로 줄인 영상입니다. 누르면 유튜브에서 열립니다.</p>
+					</div>
+					<a class="text-link" href={`${CHANNEL_URL}/shorts`} target="_blank" rel="noreferrer">쇼츠 전체</a>
+				</div>
+				<ShortsRow shorts={shorts} />
+			</section>
+		)}
+	</div>
+</BaseLayout>

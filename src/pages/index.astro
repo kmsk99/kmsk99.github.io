@@ -5,6 +5,8 @@ import CareerTimeline from '../components/CareerTimeline.astro';
 import Feed from '../components/Feed.astro';
 import ActivityHeatmap from '../components/ActivityHeatmap.astro';
 import { getAllItems, getAllItemsIncludingScheduled } from '../lib/content';
+import VideoGrid from '../components/VideoGrid.astro';
+import { CHANNEL_URL, longVideos } from '../lib/youtube';
 
 const items = await getAllItems();
 const feedItems = await getAllItemsIncludingScheduled();
@@ -22,6 +24,7 @@ const images: Record<string, string> = {
 	'business-rules-ontology': '/images/case-studies/ai-engineering-editorial.png',
 	'store-profit-data-reconciliation': '/images/case-studies/data-reconciliation-editorial.png',
 };
+const latestVideos = (await longVideos()).slice(0, 3);
 const featured = featuredSlugs.map((s) => items.find((i) => i.slug === s)).filter((i) => i !== undefined);
 ---
 
@@ -126,6 +129,21 @@ const featured = featuredSlugs.map((s) => items.find((i) => i.slug === s)).filte
 				))}
 			</div>
 		</section>
+
+		{latestVideos.length > 0 && (
+			<section class="section" aria-labelledby="videos-title">
+				<div class="section-head">
+					<div>
+						<h2 id="videos-title">최근 영상</h2>
+						<p>
+							<a class="text-link" href={CHANNEL_URL} target="_blank" rel="noreferrer">Mason Kim 채널</a>에서 AI 소식과 직접 만든 것을 이야기합니다.
+						</p>
+					</div>
+					<a class="text-link" href="/videos/">영상 전체</a>
+				</div>
+				<VideoGrid videos={latestVideos} />
+			</section>
+		)}
 
 		<section class="section" id="feed" aria-labelledby="feed-title">
 			<div class="section-head">

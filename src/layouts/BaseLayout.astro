@@ -24,6 +24,8 @@ interface Props {
 	breadcrumbs?: Breadcrumb[];
 	noindex?: boolean;
 	progress?: boolean;
+	/** 페이지 전용 구조화 데이터(예: 영상 VideoObject) */
+	extraStructuredData?: Record<string, any>[];
 }
 
 const GA_ID = 'G-7Y4NLGNMD3';
@@ -39,6 +41,7 @@ const {
 	breadcrumbs = [],
 	noindex = false,
 	progress = false,
+	extraStructuredData = [],
 } = Astro.props as Props;
 
 const siteUrl = Astro.site ?? SITE.url;
@@ -69,6 +72,7 @@ const structuredData = [
 		inLanguage: 'ko',
 	},
 	...(breadcrumbStructured ? [breadcrumbStructured] : []),
+	...extraStructuredData,
 	...(seoType === 'article' && canonical
 		? [
 				{

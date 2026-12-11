@@ -1,0 +1,62 @@
+---
+// 처음에는 썸네일과 재생 버튼만 그리고, 누르면 그 자리에 youtube-nocookie iframe을 넣는다.
+// 재생하지 않는 방문자는 유튜브 스크립트와 쿠키를 받지 않는다.
+interface Props {
+	id: string;
+	title: string;
+	/** 같은 페이지의 챕터 버튼이 이 플레이어를 찾을 때 쓴다 */
+	main?: boolean;
+	/** 있으면 큰 화면에서 1280px 썸네일을 쓴다 */
+	thumbHi?: string;
+}
+const { id, title, main = false, thumbHi } = Astro.props as Props;
+const thumb = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+---
+
+<div class="yt" data-yt={id} data-yt-main={main ? '' : undefined}>
+	<button class="yt__poster" type="button" aria-label={`${title} 영상 재생`}>
+		<img
+			src={thumb}
+			srcset={thumbHi ? `${thumb} 480w, ${thumbHi} 1280w` : undefined}
+			sizes="(max-width: 900px) 100vw, 880px"
+			alt=""
+			loading="lazy"
+			decoding="async"
+		/>
+		<span class="yt__play" aria-hidden="true">
+			<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg>
+		</span>
+	</button>
+</div>
+
+<script>
+	// 문서에 한 번만 붙이는 위임 리스너라 ClientRouter 전환 뒤에도 다시 붙일 필요가 없다.
+	const load = (box: HTMLElement, start = 0) => {
+		const id = box.dataset.yt!;
+		const iframe = document.createElement('iframe');
+		iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1${start ? `&start=${start}` : ''}`;
+		iframe.title = box.querySelector('button')?.getAttribute('aria-label')?.replace(/ 재생$/, '') ?? '유튜브 영상';
+		iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+		iframe.allowFullscreen = true;
+		iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+		box.replaceChildren(iframe);
+		box.setAttribute('data-playing', '');
+		iframe.focus();
+	};
+
+	document.addEventListener('click', (e) => {
+		const t = e.target as Element;
+		const poster = t.closest<HTMLElement>('.yt__poster');
+		if (poster) {
+			load(poster.closest<HTMLElement>('[data-yt]')!);
+			return;
+		}
+		const chap = t.closest<HTMLElement>('[data-seek]');
+		if (chap) {
+			const box = document.querySelector<HTMLElement>('[data-yt-main]');
+			if (!box) return;
+			load(box, Number(chap.dataset.seek));
+			box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+		}
+	});
+</script>

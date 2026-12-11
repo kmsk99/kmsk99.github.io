@@ -1,6 +1,8 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import { getAllItems, relatedItems, formatDate, type Item } from '../lib/content';
+import { videoForPost } from '../lib/youtube';
+import YouTubePlayer from '../components/YouTubePlayer.astro';
 
 interface Props {
 	item: Item;
@@ -24,6 +26,7 @@ const openLabel = (() => {
 	return `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 (${wd}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${mm}`;
 })();
 const related = relatedItems(all, item, 3);
+const video = await videoForPost(item);
 
 const section = {
 	post: { label: '기술 글', url: '/posts/' },
@@ -87,6 +90,16 @@ const firstImage = item.entry.body?.match(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/)?
 					</span>
 				</div>
 			</header>
+
+			{video && (
+				<figure class="post-video">
+					<YouTubePlayer id={video.id} title={video.title} thumbHi={video.thumbHi} />
+					<figcaption>
+						<span>영상으로도 정리했습니다</span>
+						<a class="text-link" href={video.url}>챕터와 설명 보기</a>
+					</figcaption>
+				</figure>
+			)}
 
 			<div class="prose" data-prose>
 				<Content />

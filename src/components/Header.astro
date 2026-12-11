@@ -1,12 +1,14 @@
 ---
 const nav = [
 	{ href: '/posts/', label: '글' },
+	{ href: '/videos/', label: '영상' },
 	{ href: '/projects/', label: '프로젝트' },
 	{ href: '/retrospectives/', label: '회고' },
 	{ href: '/about/', label: '소개' },
 ];
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || path === href.slice(0, -1);
+const isCurrent = (href: string) =>
+	path === href || path === href.slice(0, -1) || (href === '/videos/' && path.startsWith('/video/'));
 const { progress = false } = Astro.props as { progress?: boolean };
 ---
 

@@ -1,0 +1,21 @@
+---
+import type { Video } from '../lib/youtube';
+interface Props {
+	shorts: Video[];
+}
+const { shorts } = Astro.props as Props;
+---
+
+<ul class="shorts" aria-label="쇼츠">
+	{shorts.map((s) => (
+		<li>
+			<a class="short" href={s.watchUrl} target="_blank" rel="noreferrer">
+				<span class="short__thumb">
+					<img src={s.thumbHi ?? s.thumb} alt="" loading="lazy" decoding="async" />
+				</span>
+				<span class="short__title">{s.title}</span>
+				<span class="sr-only">(유튜브에서 열림)</span>
+			</a>
+		</li>
+	))}
+</ul>
