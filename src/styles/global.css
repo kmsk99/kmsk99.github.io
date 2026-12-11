@@ -39,7 +39,14 @@
 	--r-md: 12px;
 	--r-lg: 20px;
 	--shadow-pop: 0 1px 2px rgb(22 27 61 / 0.06), 0 12px 32px -8px rgb(22 27 61 / 0.18);
+	/* 모션 토큰 — mason-atlas 관리자 콘솔 셸 플레이북 6절 */
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+	--d-press: 100ms;
+	--d-fast: 160ms;
+	--d-base: 220ms;
+	--d-sheet: 340ms;
 	--wrap: 1120px;
 	--gutter: clamp(16px, 4vw, 32px);
 }
@@ -220,7 +227,7 @@ p {
 	backdrop-filter: saturate(1.4) blur(14px);
 	-webkit-backdrop-filter: saturate(1.4) blur(14px);
 	border-bottom: 1px solid transparent;
-	transition: border-color 200ms ease;
+	transition: border-color var(--d-fast) var(--ease-out);
 }
 
 .site-header[data-scrolled] {
@@ -263,7 +270,7 @@ p {
 	color: var(--muted);
 	font-size: 0.9375rem;
 	font-weight: 500;
-	transition: color 150ms ease, background-color 150ms ease;
+	transition: color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
 }
 
 .nav a:hover {
@@ -295,7 +302,7 @@ p {
 	background: var(--surface);
 	color: var(--ink-2);
 	cursor: pointer;
-	transition: transform 160ms var(--ease-out), border-color 150ms ease;
+	transition: transform var(--d-press) var(--ease-out), border-color var(--d-fast) var(--ease-out);
 }
 
 .icon-btn:hover {
@@ -468,7 +475,7 @@ a.tag:hover {
 	font-size: 0.9375rem;
 	border: 1px solid var(--rule);
 	background: var(--surface);
-	transition: transform 160ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
+	transition: transform var(--d-press) var(--ease-out), border-color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
 }
 
 .btn:hover {
@@ -476,7 +483,7 @@ a.tag:hover {
 }
 
 .btn:active {
-	transform: scale(0.97);
+	transform: scale(0.96);
 }
 
 .btn--primary {
@@ -594,14 +601,14 @@ a.tag:hover {
 .graph__canvas .link {
 	stroke: var(--muted);
 	stroke-opacity: 0.22;
-	transition: stroke-opacity 200ms ease;
+	transition: stroke-opacity var(--d-fast) var(--ease-out);
 }
 
 .graph__canvas .node circle {
 	fill: var(--tone);
 	stroke: var(--surface);
 	stroke-width: 1.5;
-	transition: opacity 200ms ease, r 200ms var(--ease-out);
+	transition: opacity var(--d-fast) var(--ease-out), r var(--d-base) var(--ease-out);
 }
 
 .graph__canvas .node.is-hub circle {
@@ -618,7 +625,7 @@ a.tag:hover {
 	stroke: var(--surface);
 	stroke-width: 4px;
 	pointer-events: none;
-	transition: opacity 200ms ease;
+	transition: opacity var(--d-fast) var(--ease-out);
 }
 
 .graph__canvas.is-focus .node {
@@ -661,7 +668,7 @@ a.tag:hover {
 	pointer-events: none;
 	opacity: 0;
 	transform: translateY(4px);
-	transition: opacity 150ms ease, transform 150ms var(--ease-out);
+	transition: opacity var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
 }
 
 .graph__tip[data-show] {
@@ -695,7 +702,7 @@ a.tag:hover {
 	font-size: 0.8125rem;
 	color: var(--ink-2);
 	cursor: pointer;
-	transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
+	transition: border-color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out), opacity var(--d-fast) var(--ease-out);
 }
 
 .legend-btn:hover {
@@ -831,7 +838,7 @@ a.tag:hover {
 	white-space: nowrap;
 	overflow: hidden;
 	cursor: pointer;
-	transition: background-color 160ms ease, transform 160ms var(--ease-out), box-shadow 160ms ease;
+	transition: background-color var(--d-fast) var(--ease-out), transform var(--d-press) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
 }
 
 .timeline__bar:hover {
@@ -896,7 +903,7 @@ a.tag:hover {
 }
 
 .timeline__body {
-	animation: panel-in 260ms var(--ease-out);
+	animation: panel-in var(--d-base) var(--ease-out);
 }
 
 .timeline__body > p {
@@ -962,7 +969,7 @@ a.tag:hover {
 	background: var(--surface);
 	border: 1px solid var(--rule);
 	grid-column: span 2;
-	transition: border-color 160ms ease, transform 200ms var(--ease-out);
+	transition: border-color var(--d-fast) var(--ease-out), transform var(--d-press) var(--ease-out);
 }
 
 .case {
@@ -1015,11 +1022,13 @@ a.tag:hover {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	transition: transform 600ms var(--ease-out);
+	transition: transform var(--d-sheet) var(--ease-out);
 }
 
-.case:hover .case__img img {
-	transform: scale(1.03);
+@media (hover: hover) {
+	.case:hover .case__img img {
+		transform: scale(1.03);
+	}
 }
 
 /* ----------------------------------------------------------------
@@ -1100,7 +1109,7 @@ a.tag:hover {
 	font-weight: 600;
 	white-space: nowrap;
 	cursor: pointer;
-	transition: color 150ms ease, background-color 150ms ease;
+	transition: color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
 }
 
 .seg button[aria-pressed='true'] {
@@ -1135,7 +1144,7 @@ a.tag:hover {
 	font-size: 0.8125rem;
 	white-space: nowrap;
 	cursor: pointer;
-	transition: border-color 150ms ease, background-color 150ms ease;
+	transition: border-color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
 }
 
 .chip:hover {
@@ -1177,7 +1186,7 @@ a.tag:hover {
 	margin-inline: -12px;
 	border-bottom: 1px solid var(--rule);
 	border-radius: 0;
-	transition: background-color 150ms ease;
+	transition: background-color var(--d-fast) var(--ease-out);
 }
 
 .feed__item:hover {
@@ -1303,7 +1312,7 @@ mark {
 	background: var(--surface);
 	text-align: left;
 	cursor: pointer;
-	transition: border-color 150ms ease, transform 160ms var(--ease-out);
+	transition: border-color var(--d-fast) var(--ease-out), transform var(--d-press) var(--ease-out);
 }
 
 .cat-card:hover {
@@ -1452,7 +1461,7 @@ mark {
 	color: var(--muted);
 	opacity: 0;
 	text-decoration: none;
-	transition: opacity 150ms ease;
+	transition: opacity var(--d-fast) var(--ease-out);
 }
 
 .prose :is(h2, h3):hover .anchor,
@@ -1635,7 +1644,7 @@ mark {
 	border-left: 2px solid transparent;
 	color: var(--muted);
 	line-height: 1.45;
-	transition: color 150ms ease, border-color 150ms ease;
+	transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
 }
 
 .toc a[data-depth='3'] {
@@ -1728,7 +1737,7 @@ mark {
 	border: 1px solid var(--rule);
 	border-radius: var(--r-md);
 	background: var(--surface);
-	transition: border-color 150ms ease;
+	transition: border-color var(--d-fast) var(--ease-out);
 }
 
 .pager a:hover {
@@ -1770,18 +1779,32 @@ mark {
 	padding: 24px;
 	background: rgb(10 12 30 / 0.82);
 	cursor: zoom-out;
-	animation: fade-in 180ms ease;
+	animation: fade-in var(--d-base) var(--ease-out);
+}
+
+.lightbox[data-closing] {
+	animation: fade-out var(--d-fast) var(--ease-out) forwards;
 }
 
 .lightbox img {
 	max-width: 100%;
 	max-height: 100%;
 	border-radius: var(--r-md);
-	animation: zoom-in 240ms var(--ease-out);
+	animation: zoom-in var(--d-base) var(--ease-out);
+}
+
+.lightbox:focus {
+	outline: none;
 }
 
 @keyframes fade-in {
 	from {
+		opacity: 0;
+	}
+}
+
+@keyframes fade-out {
+	to {
 		opacity: 0;
 	}
 }
@@ -1810,7 +1833,6 @@ mark {
 
 .palette[data-open] {
 	display: flex;
-	animation: fade-in 140ms ease;
 }
 
 .palette__box {
@@ -1823,14 +1845,12 @@ mark {
 	border: 1px solid var(--rule);
 	box-shadow: var(--shadow-pop);
 	overflow: hidden;
-	animation: palette-in 200ms var(--ease-out);
-	transform-origin: 50% 0;
 }
 
-@keyframes palette-in {
+@keyframes dialog-in {
 	from {
 		opacity: 0;
-		transform: scale(0.97) translateY(-6px);
+		transform: scale(0.96);
 	}
 }
 
@@ -2116,7 +2136,7 @@ mark {
 	width: 18px;
 	height: 18px;
 	color: var(--muted);
-	transition: transform 220ms var(--ease-out);
+	transition: transform var(--d-base) var(--ease-out);
 }
 
 .role[open] > summary .chev {
@@ -2126,7 +2146,7 @@ mark {
 .role__body {
 	padding-top: 16px;
 	color: var(--ink-2);
-	animation: panel-in 240ms var(--ease-out);
+	animation: panel-in var(--d-base) var(--ease-out);
 }
 
 .role__body > p {
@@ -2209,7 +2229,7 @@ mark {
 	border-radius: var(--r-md);
 	border: 1px solid var(--rule);
 	background: var(--surface);
-	transition: border-color 150ms ease;
+	transition: border-color var(--d-fast) var(--ease-out);
 }
 
 .side-projects a:hover {
@@ -2387,6 +2407,7 @@ mark {
 	*::before,
 	*::after {
 		animation-duration: 1ms !important;
+		animation-delay: 0ms !important;
 		transition-duration: 1ms !important;
 	}
 	html {
@@ -2497,7 +2518,7 @@ mark {
 	color: var(--muted);
 	font-size: 0.75rem;
 	cursor: pointer;
-	transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+	transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
 }
 
 .copy-btn svg {
@@ -2513,6 +2534,26 @@ mark {
 
 .copy-btn[data-done] {
 	color: var(--c-oss);
+}
+
+.copy-btn__icon {
+	display: grid;
+}
+
+.copy-btn__icon svg {
+	grid-area: 1 / 1;
+	transition: opacity var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
+}
+
+.copy-btn__icon .i-check,
+.copy-btn[data-done] .copy-btn__icon .i-copy {
+	opacity: 0;
+	transform: scale(0.8);
+}
+
+.copy-btn[data-done] .copy-btn__icon .i-check {
+	opacity: 1;
+	transform: none;
 }
 
 kbd {
@@ -2533,7 +2574,7 @@ kbd {
 
 /* graph card */
 .graph__hint {
-	transition: opacity 300ms ease;
+	transition: opacity var(--d-base) var(--ease-out);
 }
 
 .graph__hint[data-hide] {
@@ -2555,7 +2596,7 @@ kbd {
 }
 
 .graph__canvas .node.is-pulse .dot-shape {
-	animation: node-pulse 520ms var(--ease-out);
+	animation: node-pulse var(--d-sheet) var(--ease-out);
 }
 
 @keyframes node-pulse {
@@ -2576,7 +2617,7 @@ kbd {
 }
 
 .graph__card.is-in {
-	animation: card-in 220ms var(--ease-out);
+	animation: card-in var(--d-base) var(--ease-out);
 }
 
 @keyframes card-in {
@@ -2724,11 +2765,16 @@ kbd {
 
 button.heat__cell {
 	cursor: pointer;
-	transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+	transition: transform var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+	button.heat__cell:hover {
+		transform: scale(1.12);
+	}
 }
 
 button.heat__cell:hover {
-	transform: scale(1.12);
 	box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink-2);
 }
 
@@ -2760,8 +2806,8 @@ button.heat__cell[aria-pressed='true'] {
 }
 
 .feed__item.is-entering {
-	animation: row-in 360ms var(--ease-out) both;
-	animation-delay: calc(var(--i, 0) * 28ms);
+	animation: row-in var(--d-base) var(--ease-out) both;
+	animation-delay: calc(var(--i, 0) * 16ms);
 }
 
 @keyframes row-in {
@@ -2833,7 +2879,7 @@ button.heat__cell[aria-pressed='true'] {
 }
 
 .keys[open] {
-	animation: palette-in 200ms var(--ease-out);
+	animation: dialog-in var(--d-base) var(--ease-out);
 }
 
 .keys::backdrop {
@@ -2900,7 +2946,7 @@ button.heat__cell[aria-pressed='true'] {
 }
 
 ::view-transition-old(root) {
-	animation: vt-out 180ms ease both;
+	animation: vt-out var(--d-fast) var(--ease-out) both;
 }
 
 ::view-transition-new(root) {

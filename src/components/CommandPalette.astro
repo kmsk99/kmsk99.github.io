@@ -54,6 +54,7 @@ const pages = [
 <script>
 	import { getChoseong } from 'es-hangul';
 	import { navigate } from 'astro:transitions/client';
+	import { lockScroll, unlockScroll } from '../lib/page';
 
 	type Doc = { t: string; s: string; g: string[]; u: string; c: string; o: string; k: string; d: string };
 	type Page = { t: string; u: string };
@@ -150,17 +151,19 @@ const pages = [
 	}
 
 	function open() {
+		if (root.hasAttribute('data-open')) return;
 		lastFocus = document.activeElement as HTMLElement;
 		root.setAttribute('data-open', '');
-		document.body.style.overflow = 'hidden';
+		lockScroll();
 		input.value = '';
 		render();
 		input.focus();
 	}
 
 	function close() {
+		if (!root.hasAttribute('data-open')) return;
 		root.removeAttribute('data-open');
-		document.body.style.overflow = '';
+		unlockScroll();
 		lastFocus?.focus();
 	}
 

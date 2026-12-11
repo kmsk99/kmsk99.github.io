@@ -91,6 +91,7 @@ const firstImage = item.entry.body?.match(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/)?
 			<div class="prose" data-prose>
 				<Content />
 			</div>
+			<p class="sr-only" role="status" data-copy-status></p>
 
 			<footer class="article-foot">
 				<div class="author-card">
@@ -161,7 +162,7 @@ const firstImage = item.entry.body?.match(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/)?
 </BaseLayout>
 
 <script>
-	import { onPage, prefersReducedMotion } from '../lib/page';
+	import { lockScroll, onPage, prefersReducedMotion, unlockScroll } from '../lib/page';
 
 	const LANG: Record<string, string> = {
 		ts: 'TypeScript',
@@ -208,6 +209,14 @@ const firstImage = item.entry.body?.match(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/)?
 			h.prepend(a);
 		});
 
+		// 미리 그려 둔 role="status" 한 곳에서 한 번씩만 읽힌다.
+		const status = document.querySelector<HTMLElement>('[data-copy-status]');
+		const announce = (msg: string) => {
+			if (!status) return;
+			status.textContent = '';
+			requestAnimationFrame(() => (status.textContent = msg));
+		};
+
 		// 코드 블록: 언어 표시 + 줄 수 + 복사
 		prose.querySelectorAll('pre').forEach((pre) => {
 			const lang = (pre.dataset.language ?? '').toLowerCase();
@@ -226,17 +235,21 @@ const firstImage = item.entry.body?.match(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/)?
 			btn.type = 'button';
 			btn.className = 'copy-btn';
 			btn.innerHTML =
-				'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span>복사</span>';
+				'<span class="copy-btn__icon" aria-hidden="true"><svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><svg class="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span><span class="copy-btn__text">복사</span>';
+			let reset = 0;
 			btn.addEventListener('click', async () => {
-				const text = btn.querySelector('span')!;
+				const text = btn.querySelector('.copy-btn__text')!;
+				clearTimeout(reset);
 				try {
 					await navigator.clipboard.writeText(pre.innerText);
 					text.textContent = '복사됨';
 					btn.setAttribute('data-done', '');
+					announce(`${label.textContent} 코드 ${lines}줄을 복사했습니다.`);
 				} catch {
 					text.textContent = '복사 실패';
+					announce('복사하지 못했습니다. 코드를 직접 선택해 복사해 주세요.');
 				}
-				setTimeout(() => {
+				reset = window.setTimeout(() => {
 					text.textContent = '복사';
 					btn.removeAttribute('data-done');
 				}, 1600);
@@ -246,25 +259,62 @@ const firstImage = item.entry.body?.match(/!\[[^\]]*\]\((\/images\/[^)\s]+)\)/)?
 			wrap.append(bar, pre);
 		});
 
-		// 이미지 확대
+		// 이미지 확대: 220ms로 열고 160ms로 닫는다. 키보드로도 열고, 닫으면 원래 이미지로 포커스를 돌려준다.
+		let openBox: ((immediate?: boolean) => void) | null = null;
+		// 다른 페이지로 넘어가면 모션 없이 바로 닫는다.
+		signal.addEventListener('abort', () => openBox?.(true));
 		prose.querySelectorAll('img').forEach((img) => {
 			img.loading = 'lazy';
-			img.addEventListener('click', () => {
+			if (img.closest('a')) return; // 링크 안 이미지는 링크 동작을 그대로 둔다
+			img.tabIndex = 0;
+			img.setAttribute('role', 'button');
+			img.setAttribute('aria-label', `${img.alt || '이미지'} 크게 보기`);
+			const show = () => {
+				if (openBox) return;
 				const box = document.createElement('div');
 				box.className = 'lightbox';
+				box.tabIndex = -1;
 				box.setAttribute('role', 'dialog');
+				box.setAttribute('aria-modal', 'true');
 				box.setAttribute('aria-label', img.alt || '확대한 이미지');
 				const big = img.cloneNode() as HTMLImageElement;
 				big.removeAttribute('loading');
+				big.removeAttribute('tabindex');
+				big.removeAttribute('role');
+				big.removeAttribute('aria-label');
 				box.appendChild(big);
-				const close = () => {
-					box.remove();
-					window.removeEventListener('keydown', onKey);
+				const onKey = (e: KeyboardEvent) => {
+					if (e.key === 'Escape') {
+						e.stopPropagation();
+						close();
+					} else if (e.key === 'Tab') e.preventDefault();
 				};
-				const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-				box.addEventListener('click', close);
-				window.addEventListener('keydown', onKey, { signal });
+				const close = (immediate = false) => {
+					if (openBox !== close) return;
+					openBox = null;
+					window.removeEventListener('keydown', onKey, true);
+					unlockScroll();
+					if (immediate || prefersReducedMotion()) box.remove();
+					else {
+						box.setAttribute('data-closing', '');
+						box.addEventListener('animationend', (e) => e.target === box && box.remove());
+						setTimeout(() => box.remove(), 300);
+					}
+					if (!immediate) img.focus({ preventScroll: true });
+				};
+				openBox = close;
+				box.addEventListener('click', () => close());
+				window.addEventListener('keydown', onKey, true);
+				lockScroll();
 				document.body.appendChild(box);
+				box.focus();
+			};
+			img.addEventListener('click', show);
+			img.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					show();
+				}
 			});
 		});
 

@@ -108,7 +108,7 @@ const kinds = (['post', 'project', 'retro'] as const).filter((k) => items.some((
 </div>
 
 <script>
-	import { onPage } from '../lib/page';
+	import { onPage, prefersReducedMotion } from '../lib/page';
 
 	type Detail = { cat?: string | null; month?: string | null; from: string };
 
@@ -154,7 +154,7 @@ const kinds = (['post', 'project', 'retro'] as const).filter((k) => items.some((
 				history.replaceState(history.state, '', qs ? `?${qs}` : location.pathname);
 			}
 
-			function apply(animate = false) {
+			function apply() {
 				const query = state.q.trim().toLowerCase();
 				let shown = 0;
 				const matched: string[] = [];
@@ -167,15 +167,8 @@ const kinds = (['post', 'project', 'retro'] as const).filter((k) => items.some((
 						(!query || row.dataset.text!.includes(query));
 					if (ok) matched.push(row.dataset.slug!);
 					const visible = ok && shown < state.limit;
-					if (visible) {
-						if (animate && row.hidden) {
-							row.style.setProperty('--i', String(Math.min(shown, 8)));
-							row.classList.remove('is-entering');
-							void row.offsetWidth;
-							row.classList.add('is-entering');
-						}
-						shown++;
-					}
+					if (visible) shown++;
+					else row.classList.remove('is-entering');
 					row.hidden = !visible;
 				});
 				kindBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind)));
@@ -203,8 +196,9 @@ const kinds = (['post', 'project', 'retro'] as const).filter((k) => items.some((
 			}
 
 			const set = (patch: Partial<typeof state>) => {
+				// 필터 결과는 즉시 바꾼다. 행 진입 모션은 '더 보기'로 이어 붙는 행에만 쓴다.
 				Object.assign(state, patch, { limit: pageSize });
-				apply(true);
+				apply();
 			};
 
 			const announce = () =>
@@ -243,14 +237,18 @@ const kinds = (['post', 'project', 'retro'] as const).filter((k) => items.some((
 				const t = target.closest<HTMLElement>('[data-tag-link]');
 				if (!t) return;
 				set({ tag: t.dataset.tagLink!.toLowerCase() });
-				root.querySelector('.feed__controls')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				root
+					.querySelector('.feed__controls')
+					?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
 			});
 			more.addEventListener('click', () => {
 				const before = state.limit;
 				state.limit += pageSize;
 				apply();
 				rows.filter((r) => !r.hidden).slice(before).forEach((r, i) => {
-					r.style.setProperty('--i', String(Math.min(i, 8)));
+					r.style.setProperty('--i', String(Math.min(i, 6)));
+					r.classList.remove('is-entering');
+					void r.offsetWidth;
 					r.classList.add('is-entering');
 				});
 			});

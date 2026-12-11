@@ -180,6 +180,12 @@ const counts = Object.fromEntries(usedCats.map((c) => [c.key, items.filter((i) =
 			return g;
 		});
 
+		// --- 강조 상태: 피드 필터(matches) 위에 호버/선택(focus)이 겹친다 ---
+		// 모션 줄이기에서는 아래에서 draw()를 바로 부르므로 시뮬레이션보다 먼저 선언한다.
+		let matches: Set<string> | null = null;
+		let focused: N | null = null;
+		let selected: N | null = null;
+
 		const sim = forceSimulation<N>(nodes)
 			.force('link', forceLink<N, L>(links).distance((l) => (l.w ? 60 : 30)).strength((l) => (l.w ? 0.08 : 0.5)))
 			.force('charge', forceManyBody<N>().strength((n) => (n.hub ? -220 : -22)))
@@ -211,10 +217,6 @@ const counts = Object.fromEntries(usedCats.map((c) => [c.key, items.filter((i) =
 			if (selected) placeCard(selected);
 		}
 
-		// --- 강조 상태: 피드 필터(matches) 위에 호버/선택(focus)이 겹친다 ---
-		let matches: Set<string> | null = null;
-		let focused: N | null = null;
-		let selected: N | null = null;
 
 		function paint() {
 			const n = focused ?? selected;
