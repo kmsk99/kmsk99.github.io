@@ -25,7 +25,7 @@ const hidden = scheduledSlugs();
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://kmsk99.github.io',
+	site: 'https://masonkim.kr',
 	markdown: {
 		remarkPlugins: [remarkWikiLinks],
 		shikiConfig: {

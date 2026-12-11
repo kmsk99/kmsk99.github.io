@@ -29,6 +29,8 @@ interface Props {
 }
 
 const GA_ID = 'G-7Y4NLGNMD3';
+// GoatCounter 사이트 코드(https://<코드>.goatcounter.com). 계정이 생기기 전에는 비워 둔다 — 남이 선점한 코드로 데이터가 새지 않게.
+const GOATCOUNTER = '';
 const isProd = import.meta.env.MODE === 'production';
 const {
 	title = SITE.title,
@@ -128,6 +130,9 @@ const structuredData = [
 		<link rel="icon" type="image/png" href="/images/mason-avatar.png" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="google-site-verification" content="N3LgsarXgf8bqg5HCpqkwSfmmdHjSp2crgpuW6Aopr8" />
+		<!-- 구글 서치 콘솔: 위는 kmsk99.github.io, 아래는 masonkim.kr 속성(같은 kochevnik99 계정) -->
+		<meta name="google-site-verification" content="Im4JYI6fwiPrJn5E2zWAXemHSvJBcJj5l7p1-XzBVwg" />
+		<meta name="naver-site-verification" content="787ca890d36dcc72f5644c6bc3c2ef9c3d857479" />
 		<link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<Seo
@@ -152,6 +157,14 @@ const structuredData = [
 					gtag('config', GA_ID);
 				</script>
 			</>
+		)}
+		{isProd && GOATCOUNTER && (
+			<script
+				is:inline
+				data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`}
+				async
+				src="//gc.zgo.at/count.js"
+			></script>
 		)}
 	</head>
 	<body>

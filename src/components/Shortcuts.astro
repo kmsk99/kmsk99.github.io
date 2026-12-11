@@ -146,12 +146,15 @@ const keys = [
 		title.style.viewTransitionName = 'article-title';
 	});
 
-	// GA: 첫 화면은 gtag config가 보내므로 이후 전환만 기록한다.
+	// GA·GoatCounter: 첫 화면은 각 스크립트가 스스로 세므로, ClientRouter로 넘어간 이후 화면만 직접 보낸다.
 	let firstLoad = true;
 	document.addEventListener('astro:page-load', () => {
-		const gtag = (window as any).gtag;
-		if (!firstLoad && typeof gtag === 'function') {
-			gtag('event', 'page_view', { page_location: location.href, page_title: document.title });
+		if (!firstLoad) {
+			const w = window as any;
+			if (typeof w.gtag === 'function') {
+				w.gtag('event', 'page_view', { page_location: location.href, page_title: document.title });
+			}
+			w.goatcounter?.count?.({ path: location.pathname + location.search, title: document.title });
 		}
 		firstLoad = false;
 	});
